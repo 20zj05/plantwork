@@ -1,0 +1,24 @@
+# SAM2 需 python>=3.10, torch>=2.5.1, torchvision>=0.20.1（建议在 Linux/WSL 租用 GPU 上装）
+# 镜像 torch2.5.1+cu124：torchvision 用 cu124 源装；transformers 必须 <5（5.x 需 torch>=2.6）
+torch>=2.5.1,<2.6
+torchvision==0.20.1
+transformers>=4.49,<5.0
+accelerate>=0.30
+qwen-vl-utils
+pillow
+numpy
+pandas
+pyyaml
+tqdm
+datasets
+gradio
+opencv-python
+# SAM2（项目自建分割；按官方仓库安装）
+# pip install git+https://github.com/facebookresearch/sam2.git
+hydra-core
+iopath
+# 可选：DPO / 量化
+peft>=0.11
+trl>=0.9
+bitsandbytes
+modelscope

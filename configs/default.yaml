@@ -1,0 +1,69 @@
+# 主配置：分割接地的植物病害 VLM 诊断与幻觉评测（项目自建流水线，论文先导）
+# 作物已锁定番茄：PlantSeg 7 个番茄病害，与 PlantVillage/PlantDoc 高度重合。
+project: plant-vlm-hallucination
+domain: plant_disease
+crop: tomato
+
+paths:
+  manifest: data/manifest.jsonl
+  plantvillage: data/PlantVillage          # 分类辅助（lab，目录标签干净）
+  plantdoc: data/PlantDoc                  # 田间（field，旧路径占位）
+  plantdoc_dataset: PlantDoc-Dataset-master        # 已下：2579 张图像，train/test 类别文件夹
+  plantdoc_det: plant_doc_detection-main           # 已下：COCO 检测框标注
+  plantseg_ann_dir: PlantSeg-main/coco_annotations   # 已下：COCO 多边形标注
+  plantseg_data_root: PlantSeg-main/data             # 待下：Zenodo 图像本体放这里
+  plantseg_mask_dir: outputs/masks_plantseg          # 适配脚本生成的 GT 二值掩码
+  sam_checkpoint: models/sam2.1_hiera_small.pt   # SAM2.1（download_ckpts.sh 实际下载的版本）
+  models_dir: models
+  output_dir: outputs
+
+models:
+  qwen2.5-vl-3b:
+    name: Qwen/Qwen2.5-VL-3B-Instruct
+    local: models/Qwen2.5-VL-3B-Instruct
+    role: primary
+  qwen2.5-vl-7b:
+    name: Qwen/Qwen2.5-VL-7B-Instruct
+    local: models/Qwen2.5-VL-7B-Instruct
+    role: comparison_subset
+
+plantseg:
+  split: val                              # train|val|test
+  tomato_diseases:
+    - bacterial leaf spot
+    - early blight
+    - late blight
+    - leaf mold
+    - mosaic virus
+    - septoria leaf spot
+    - yellow leaf curl virus
+  leaf_area: image_proxy                  # image_proxy | green_threshold（精化）
+
+seg:
+  sam2_config: configs/sam2.1/sam2.1_hiera_s.yaml   # 需带 configs/sam2.1/ 前缀（hydra 搜索路径 pkg://sam2）
+  prompt_mode: auto                       # auto | point | box（论文要求 3 对比）
+  leaf_area: green_threshold
+  mask_dir: outputs/masks_sam             # SAM 预测掩码（与 PlantSeg GT 对比 IoU/Dice）
+  min_mask_area: 50
+
+probes:
+  types: [classification, existence, severity, hallucination]
+  mcq_options: 4
+  severity_bins: [0, 5, 20, 100]
+  seed: 42
+
+eval:
+  max_new_tokens: 64
+  prompt_strategy: baseline
+  grounding: none                         # none | overlay | crop | ratio_text | combo
+  subset_for_7b: 500
+
+mitigation:
+  vcd:
+    alpha: 1.0
+    noise_std: 0.1
+  dpo:
+    enabled: false
+    lora_r: 16
+    learning_rate: 5.0e-5
+    num_epochs: 1

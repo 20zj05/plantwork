@@ -1,0 +1,26 @@
+# 大文件 / 可重下资源 —— 不入 GitHub（用 README 给下载指引）
+models/
+plantseg/
+PlantSeg-main/
+PlantDoc-Dataset-master/
+plant_doc_detection-main/
+sam2-main/
+segment-anything-main/
+*.zip
+*.tar.gz
+backup_复试项目/
+outputs_results/
+*.safetensors
+*.pt
+*.pth
+
+# 可再生的掩码 / 缓存
+outputs/masks_plantseg/
+outputs/masks_sam/
+outputs/_*
+__pycache__/
+*.pyc
+.cache/
+
+# 保留：src/ configs/ docs/ scripts/ requirements.txt README.md
+# 保留：outputs/*.jsonl（实验结果/探针，珍贵）、data/*.jsonl（manifest）
