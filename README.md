@@ -72,7 +72,7 @@ python -m src.eval.metrics --results outputs/eval_combo.jsonl
 # 批量：bash scripts/run_next_batch.sh
 ```
 
-## 诚实说明（局限）
+## 说明补充（局限）
 - `ratio_text` 将分割面积比例写入 prompt，严重度"校准"含工具增强读数成分（7B 近乎完美复述）；纯视觉接地对严重度仅微弱帮助。
 - 视觉接地有轻微分类代价；val 样本偏小（74）；SAM 自动掩码需抽检；PlantSeg 发布包缺 23 val + 128 train 图。
 - 严重度口径为病斑/整图或病斑/绿色叶片代理，非严格病斑/叶片。
